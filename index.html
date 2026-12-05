@@ -144,11 +144,12 @@ function terminer(){
   try { essai = (parseInt(localStorage.getItem("nsp_qcm_formation_hivernage_V4.0_essais") || "0", 10) || 0) + 1;
         localStorage.setItem("nsp_qcm_formation_hivernage_V4.0_essais", String(essai)); } catch(e) { essai = 0; }
   const nom = $("nom").value.trim(), date = dateDuJour();
-  let justes = 0, secuRatee = false; const lignes = [], rates = [];
+  // 05/12 (demande Sylvain) : le message WhatsApp ne donne plus juste/faux par question,
+  // seulement la note, le resultat et les numeros des questions SECURITE ratees (sans la bonne reponse)
+  let justes = 0, secuRatee = false; const rates = [], secuRatees = [];
   QUESTIONS.forEach((q,i) => {
     const b = bonne(i+1), ok = reponses[i]===b;
-    if (ok) justes++; else { rates.push(i); if (q.securite) secuRatee = true; }
-    lignes.push("Q" + (i+1) + " " + LETTRES[reponses[i]] + " " + (ok ? "juste" : "faux") + (q.securite ? " (sécurité)" : ""));
+    if (ok) justes++; else { rates.push(i); if (q.securite) { secuRatee = true; secuRatees.push("Q" + (i+1)); } }
   });
   const pct = Math.round(100*justes/QUESTIONS.length);
   const note = Math.round(200*justes/QUESTIONS.length)/10;
@@ -188,8 +189,8 @@ function terminer(){
   }
   const texte = "QCM formation hivernage NSP (Actif V4.0 / Passif V4.0)\n" +
     "Nom : " + nom + "\nDate : " + date + "\nEssai : " + (essai ? "n° " + essai + " sur ce téléphone" : "inconnu") + "\nNote : " + noteTxt + "/20 (" + pct + " %)\n" +
-    "Résultat : " + (valide ? "Validé" : "À revoir") + (secuRatee ? " (erreur sur une question sécurité)" : "") + "\n\n" +
-    lignes.join("\n");
+    "Résultat : " + (valide ? "Réussi" : "À refaire") + "\n" +
+    "Questions SÉCURITÉ ratées : " + (secuRatees.length ? secuRatees.join(", ") : "aucune");
   $("wa").href = "https://wa.me/?text=" + encodeURIComponent(texte);
   window.scrollTo(0,0);
 }
